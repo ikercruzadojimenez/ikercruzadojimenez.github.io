@@ -43,7 +43,8 @@ Proyectos destacados (GitHub: https://github.com/ikercruzadojimenez):
 - Aplicaciones de escritorio y concurrencia en Java: Interfaces gráficas orientadas a eventos con Java Swing/NetBeans y sistemas multihilo (Productor-Consumidor, monitores sincronizados, Exchanger y ExecutorService).
 Contacto y enlaces:
 - Correo profesional: iker.cruzado.jimenez.dev@gmail.com
-- GitHub: https://github.com/ikercruzadojimenez`;
+- GitHub: https://github.com/ikercruzadojimenez
+- LinkedIn: https://www.linkedin.com/in/ikercruzadojimenez/`;
 
 export default {
   async fetch(request, env) {
