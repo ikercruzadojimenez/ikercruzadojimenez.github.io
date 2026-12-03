@@ -67,11 +67,9 @@ export default {
       (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim() ||
       "no-ip";
 
-    const cid = (request.headers.get("X-Client-ID") || "")
-      .replace(/[^a-zA-Z0-9-]/g, "")
-      .slice(0, 40) || "no-cid";
-
-    const ipKey = `ip:${day}:${rawIp}:${cid}`;
+    // El cupo por visitante depende solo de la IP (la pone Cloudflare y el cliente no puede cambiarla).
+    // No se usa X-Client-ID: lo envía el navegador y cambiarlo daría cupo nuevo sin límite.
+    const ipKey = `ip:${day}:${rawIp}`;
     const globalKey = `global:${day}`;
 
     // Consulta inicial de cupo disponible (sin consumir cuota)
