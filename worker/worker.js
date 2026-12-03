@@ -31,20 +31,23 @@ Experiencia laboral:
 - Prácticas en Academia de Arte y Ciencia (Marzo 2025 - Junio 2025): Participación en el desarrollo visual de proyectos digitales mediante el modelado de activos 3D y apoyo en motores gráficos en tiempo real.
 Formación académica:
 - Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM) — IES Luis Braille (2025 - 2027).
-- Técnico Superior en Animación, Modelado y Entornos Interactivos 3D — IES Puerta Bonita (2023 - 2025).
+- Técnico Superior en Animación, Modelado y Entornos Interactivos 3D — Salesiano Santo Domingo Savio (2023 - 2025).
 Stack técnico y herramientas:
 - Lenguajes y desarrollo: Java, Kotlin, C#, SQL, HTML5, CSS3, JavaScript, Dart (Flutter).
-- Entornos, control de versiones y plataformas: Android Studio, Apache NetBeans, Git, GitHub, Firebase (Firestore, FCM), Supabase (PostgreSQL, RLS), Cloudflare Workers, Google Apps Script.
+- Frameworks y librerías de escritorio: .NET 10, Avalonia UI, SkiaSharp.
+- Entornos, control de versiones y plataformas: Visual Studio, Android Studio, Apache NetBeans, Git, GitHub, Firebase (Firestore, FCM), Supabase (PostgreSQL, RLS), Cloudflare Workers, Google Apps Script.
 - Diseño y 3D: Blender, ZBrush, Substance Painter, motores gráficos en tiempo real y diseño de interfaces gráficas (GUI).
 Proyectos destacados (GitHub: https://github.com/ikercruzadojimenez):
-- Gaimilito: Aplicación multiplataforma de productividad, asistencia personal y búsqueda automatizada de empleo (Android y Windows) desarrollada con Flutter, Dart, Firebase (Firestore y notificaciones push FCM), Google Apps Script y Gemini API bajo diseño adaptativo 60-30-10.
+- Spritke (https://github.com/ikercruzadojimenez/Spritke): Editor de pixel art y animación de sprites para escritorio Windows, desarrollado en C# con .NET 10, Avalonia UI y SkiaSharp. Versión 2.0.0, gratuito, con publicación prevista en itch.io. Tiene además una extensión opcional para Claude Desktop (servidor MCP en C#) que permite a Claude crear sprites con el motor de Spritke. El repositorio público muestra el proyecto con capturas; el código fuente es privado y Iker Cruzado puede enseñarlo bajo petición.
+- gmAIl: Aplicación multiplataforma de productividad, asistencia personal y búsqueda automatizada de empleo (Android y Windows) desarrollada con Flutter, Dart, Firebase (Firestore y notificaciones push FCM), Google Apps Script y Gemini API bajo diseño adaptativo 60-30-10.
 - AI Portfolio Assistant (ikercruzadojimenez.github.io): Este mismo asistente conversacional desplegado sobre GitHub Pages con proxy serverless en Cloudflare Workers, control de cuota en Cloudflare KV y Google Gemini API.
-- ModaOS / Modgram: Aplicación web progresiva (PWA) multiplataforma de moda construida con HTML5, CSS3, JavaScript y Supabase (PostgreSQL con Row Level Security y Storage).
+- Modgram: Aplicación web progresiva (PWA) multiplataforma de moda construida con HTML5, CSS3, JavaScript y Supabase (PostgreSQL con Row Level Security y Storage).
 - Aplicaciones de escritorio y concurrencia en Java: Interfaces gráficas orientadas a eventos con Java Swing/NetBeans y sistemas multihilo (Productor-Consumidor, monitores sincronizados, Exchanger y ExecutorService).
 Contacto y enlaces:
 - Correo profesional: iker.cruzado.jimenez.dev@gmail.com
 - GitHub: https://github.com/ikercruzadojimenez
 - LinkedIn: https://www.linkedin.com/in/ikercruzadojimenez/`;
+
 
 export default {
   async fetch(request, env) {
