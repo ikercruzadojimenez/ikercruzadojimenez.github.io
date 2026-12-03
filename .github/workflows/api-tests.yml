@@ -1,0 +1,26 @@
+name: API Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Only runs requests that never consume chat quota or call the Gemini API
+      - name: Run Postman collection with Newman
+        run: >
+          npx --yes newman@6 run postman/portfolio-worker.postman_collection.json
+          -e postman/production.postman_environment.json
+          --reporters cli

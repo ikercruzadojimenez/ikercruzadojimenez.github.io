@@ -1,0 +1,352 @@
+{
+  "info": {
+    "name": "AI Portfolio Assistant - Worker API Tests",
+    "description": "Automated API tests for the Cloudflare Worker behind the AI Portfolio Assistant.\n\nThey cover CORS, input validation and HTTP method handling. None of these requests consume chat quota or call the Gemini API.\n\nRun them in Postman with the `production` environment, or from the command line:\n\n`npx newman run postman/portfolio-worker.postman_collection.json -e postman/production.postman_environment.json`",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET Quota status (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "",
+              "  const data = pm.response.json();",
+              "",
+              "  pm.test(\"Returns quota fields\", () => {",
+              "    pm.expect(data).to.have.all.keys(\"ipUsed\", \"ipLimit\", \"globalRemaining\", \"globalLimit\");",
+              "  });",
+              "",
+              "  pm.test(\"Quota values are consistent\", () => {",
+              "    pm.expect(data.ipUsed).to.be.at.most(data.ipLimit);",
+              "    pm.expect(data.globalRemaining).to.be.within(0, data.globalLimit);",
+              "  });",
+              "",
+              "  pm.test(\"CORS header matches allowed origin\", () => {",
+              "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(pm.environment.get(\"origin\"));",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": {
+          "raw": "{{workerUrl}}",
+          "host": [
+            "{{workerUrl}}"
+          ]
+        },
+        "description": "Returns the remaining daily quota without consuming it."
+      },
+      "response": []
+    },
+    {
+      "name": "GET Missing Origin header (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Returns access denied message\", () => {",
+              "  pm.expect(pm.response.json().reply).to.eql(\"Acceso no permitido.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{workerUrl}}",
+          "host": [
+            "{{workerUrl}}"
+          ]
+        },
+        "description": "Requests without the allowed Origin are rejected."
+      },
+      "response": []
+    },
+    {
+      "name": "GET Untrusted Origin (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "https://untrusted.example.com"
+          }
+        ],
+        "url": {
+          "raw": "{{workerUrl}}",
+          "host": [
+            "{{workerUrl}}"
+          ]
+        },
+        "description": "Requests from a different Origin are rejected."
+      },
+      "response": []
+    },
+    {
+      "name": "OPTIONS CORS preflight (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Allows GET and POST\", () => {",
+              "  const methods = pm.response.headers.get(\"Access-Control-Allow-Methods\");",
+              "  pm.expect(methods).to.include(\"POST\");",
+              "  pm.expect(methods).to.include(\"GET\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "OPTIONS",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Access-Control-Request-Method",
+            "value": "POST"
+          }
+        ],
+        "url": {
+          "raw": "{{workerUrl}}",
+          "host": [
+            "{{workerUrl}}"
+          ]
+        },
+        "description": "Simulates the browser preflight request sent before a POST."
+      },
+      "response": []
+    },
+    {
+      "name": "POST Malformed JSON (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Returns invalid request message\", () => {",
+              "  pm.expect(pm.response.json().reply).to.eql(\"Petición inválida.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{workerUrl}}",
+          "host": [
+            "{{workerUrl}}"
+          ]
+        },
+        "description": "Invalid JSON is rejected before any quota is consumed.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"messages\": [",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Missing question (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Asks for a question\", () => {",
+              "  pm.expect(pm.response.json().reply).to.eql(\"Escribe una pregunta.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{workerUrl}}",
+          "host": [
+            "{{workerUrl}}"
+          ]
+        },
+        "description": "Valid JSON without a user message is rejected.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"messages\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Message too long (400)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Runs before sending: builds a 501-character message",
+              "pm.variables.set(\"longMessage\", \"a\".repeat(501));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Mentions the character limit\", () => {",
+              "  pm.expect(pm.response.json().reply).to.include(\"500\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{workerUrl}}",
+          "host": [
+            "{{workerUrl}}"
+          ]
+        },
+        "description": "A pre-request script builds a message one character over the limit.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"{{longMessage}}\" }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE Method not allowed (405)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 405\", () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": {
+          "raw": "{{workerUrl}}",
+          "host": [
+            "{{workerUrl}}"
+          ]
+        },
+        "description": "Only GET, POST and OPTIONS are accepted."
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Responds in under 5 s\", () => {",
+          "  pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});"
+        ]
+      }
+    }
+  ]
+}

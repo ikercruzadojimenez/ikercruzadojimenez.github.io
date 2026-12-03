@@ -6,6 +6,7 @@
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?style=for-the-badge&logo=cloudflareworkers&logoColor=white)
 ![Gemini API](https://img.shields.io/badge/Google%20Gemini%203.5%20Flash--Lite-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Live%20in%20Production-success?style=for-the-badge)
+[![API Tests](https://github.com/ikercruzadojimenez/ikercruzadojimenez.github.io/actions/workflows/api-tests.yml/badge.svg)](https://github.com/ikercruzadojimenez/ikercruzadojimenez.github.io/actions/workflows/api-tests.yml)
 
 Interactive AI assistant for my professional portfolio as a **Multiplatform Application Developer (DAM)**, built on a **100% zero-cost serverless architecture** so recruiters and technical leads can ask questions about my CV, tech stack, and projects in real time.
 
@@ -44,6 +45,23 @@ Interactive AI assistant for my professional portfolio as a **Multiplatform Appl
        └──► [ Google Gemini API (gemini-3.5-flash-lite) ] ──► System Prompt + Context
 ```
 
+
+---
+
+## API Testing
+
+The Worker API is covered by a **Postman collection** ([`postman/`](postman/)) that runs automatically with **Newman** in **GitHub Actions** on every push to `main`.
+
+- **CORS:** rejects requests with a missing or untrusted `Origin` and answers the browser preflight correctly.
+- **Input validation:** malformed JSON, empty conversations and messages over the length limit return `400`.
+- **HTTP methods:** unsupported methods return `405`.
+- **Quota endpoint:** returns consistent usage data with the expected CORS headers.
+
+None of these tests consume chat quota or call the Gemini API. To run them locally:
+
+```bash
+npx newman run postman/portfolio-worker.postman_collection.json -e postman/production.postman_environment.json
+```
 
 ---
 
